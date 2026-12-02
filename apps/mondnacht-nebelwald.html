@@ -110,4 +110,6 @@ function frame(t){raf=requestAnimationFrame(frame);let dt=clamp((t-last)/1000,0,
 
 
 try{resize();initGL();findFlower(true);$('stats').textContent='WebGL 2 · prozeduraler Nebelwald · offline';$('start').disabled=false;$('start').textContent='Den Wald betreten';requestAnimationFrame(frame)}catch(e){$('stats').textContent='Grafik konnte nicht gestartet werden';$('error').textContent=e.message;console.error(e)}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;$('menu').classList.remove('hide');$('hud').classList.add('hide');$('error').textContent='Grafikkontext verloren. Bitte die Seite neu laden.';$('start').disabled=true;audioStop()});</script></body></html>
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;$('menu').classList.remove('hide');$('hud').classList.add('hide');$('error').textContent='Grafikkontext verloren. Bitte die Seite neu laden.';$('start').disabled=true;audioStop()});</script><!-- Pixelkreide: Rücklink zur Sammlung (Impressum & Datenschutz) -->
+<a id="pk-back" href="../" title="Zur Pixelkreide-Sammlung mit Impressum &amp; Datenschutz" style="position:fixed;left:6px;bottom:6px;z-index:2147483647;font:600 11px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#eef2ff;background:rgba(7,11,31,.7);border:1px solid rgba(22,217,232,.5);border-radius:999px;padding:4px 9px;text-decoration:none;opacity:.75;white-space:nowrap" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.75">← Impressum &amp; Datenschutz</a>
+</body></html>
