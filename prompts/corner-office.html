@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt: Corner Office, ein Firmensimulator auf Englisch · Pixelkreide</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/pixelkreide.css">
+</head>
+<body class="sub">
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt=""> <span>Pixelkreide</span></a>
+  <a class="back" href="../">◂ Alle Apps</a>
+</header>
+<main class="prompt-page">
+  <span class="chip">PROMPT</span>
+  <h1>Corner Office, ein Firmensimulator auf Englisch</h1>
+  <p class="lead">Gruppen führen eine Firma, richten das Büro ein, kämpfen um Fachkräfte und diskutieren Dilemmas auf Englisch. Mit Klassencode und Vergleich am Beamer.</p>
+  <div class="actions">
+    <a class="btn primary" href="../apps/corner-office.html">App starten ▸</a>
+    <button class="btn" id="copy">Prompt kopieren</button>
+  </div>
+  <p class="hand">So nutzt du ihn: Öffne einen neuen Chat in einer leistungsfähigen KI und füge den Prompt ein. Nimm das stärkste Modell, das du hast. Dein Ergebnis kann von der App hier abweichen.</p>
+  <p class="tip"><strong>Tipp:</strong> Hat deine KI einen Code- oder Agentenmodus, nutze ihn. Dann testet sie die App selbst und sie läuft auch offline.</p>
+  <pre id="prompt">Baue einen Firmensimulator auf Englisch für den Englischunterricht zum Thema „World of Work“, Jahrgangsstufe 12. Gruppen führen gemeinsam ein Unternehmen, treffen Entscheidungen und begründen sie auf Englisch.
+
+TECHNIK
+Eine einzige HTML-Datei, die offline läuft. Nutze three.js für die 3D-Ansicht und bette alles direkt ein. Lade nichts aus dem Internet nach. Speichere den Spielstand im Browser.
+
+IDEE
+Jede Gruppe leitet eine junge Firma in London, New York oder Sydney. Der Kern ist der Konflikt zwischen Gewinn und den Wünschen moderner Beschäftigter: Bezahlung, Flexibilität, Gesundheit, Weiterbildung, Sinn, Teamgeist, Sicherheit und Ruhe zum Arbeiten.
+
+BÜRO
+Ein isometrisches 3D-Büro mit realistischem Licht. Die Gruppe richtet es selbst ein: Schreibtische, Besprechungsräume, Küche, Pflanzen, Ruhezonen. Jedes Möbelstück kostet Geld und wirkt auf bestimmte Werte. Die Beschäftigten bewegen sich sichtbar im Büro.
+
+WIRTSCHAFT
+Die Firma bewirbt sich um Aufträge, stellt Bewerber ein und konkurriert mit anderen Firmen um Fachkräfte. Zusagen von Bewerbern sind nie sicher. Es gibt Einnahmen, Gehälter, Miete, Energie und Steuern. Zu schnelles Wachstum kann die Firma ruinieren. Biete drei Schwierigkeitsgrade an.
+
+ENTSCHEIDUNGEN
+In regelmäßigen Vorstandssitzungen gibt es ein Dilemma, zum Beispiel die Rückkehr ins Büro. Vier Rollen vertreten verschiedene Sichtweisen: Finanzen, Personal, Technologie, Kunden. Jede Rolle hat ein eigenes Ziel. Keine Option ist klar die beste, und manche Folgen kommen erst Wochen später.
+
+SPRACHE
+Alle Texte auf Englisch, etwa Niveau B2. Schwierige Wörter lassen sich anklicken und zeigen eine englische Erklärung und die deutsche Übersetzung. Erkläre jeden Wert verständlich, statt nur „poor“ oder „good“ anzuzeigen, und gib einen Tipp zur Verbesserung.
+
+UNTERRICHT
+Ein gemeinsamer Klassencode sorgt dafür, dass alle Gruppen dieselben Ereignisse bekommen. Spieldauer und Tempo sind wählbar. Das ruhige Tempo ist voreingestellt, damit Zeit zum Lesen und Diskutieren bleibt. Am Ende erhält jede Gruppe einen Ergebniscode. Damit lassen sich die Firmen am Beamer vergleichen.
+
+AUSWERTUNG
+Der Abschlussbericht zeigt, welche Entscheidungen den größten Einfluss hatten. Spiele die Partie dafür mit anderen Entscheidungen nach und vergleiche die Ergebnisse. Die Simulation darf deshalb keinen echten Zufall enthalten: Gleicher Code und gleiche Entscheidungen führen immer zum gleichen Ergebnis.
+
+Schreibe am Ende mehrere automatische Testspieler mit verschiedenen Strategien. Wer ohne Nachdenken alles annimmt, darf nicht gewinnen. Nenne mir die Ergebnisse und passe die Werte an.</pre>
+</main>
+<footer><a href="https://mein.online-impressum.de/pixelkreide" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></footer>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const t = document.getElementById('prompt').innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); }
+  e.target.textContent = 'Kopiert ✓';
+  setTimeout(() => e.target.textContent = 'Prompt kopieren', 2000);
+};
+</script>
+</body>
+</html>

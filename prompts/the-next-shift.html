@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt: The Next Shift, ein Spiel zur Arbeitswelt auf Englisch · Pixelkreide</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/pixelkreide.css">
+</head>
+<body class="sub">
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt=""> <span>Pixelkreide</span></a>
+  <a class="back" href="../">◂ Alle Apps</a>
+</header>
+<main class="prompt-page">
+  <span class="chip">PROMPT</span>
+  <h1>The Next Shift, ein Spiel zur Arbeitswelt auf Englisch</h1>
+  <p class="lead">Die Gruppe ist der Vorstand einer Fahrradfirma in New York, London und Los Angeles. Lesen, diskutieren, abstimmen und danach darüber schreiben.</p>
+  <div class="actions">
+    <a class="btn primary" href="../apps/the-next-shift.html">App starten ▸</a>
+    <button class="btn" id="copy">Prompt kopieren</button>
+  </div>
+  <p class="hand">So nutzt du ihn: Öffne einen neuen Chat in einer leistungsfähigen KI und füge den Prompt ein. Nimm das stärkste Modell, das du hast. Dein Ergebnis kann von der App hier abweichen.</p>
+  <p class="tip"><strong>Tipp:</strong> Hat deine KI einen Code- oder Agentenmodus, nutze ihn. Dann testet sie die App selbst und sie läuft auch offline.</p>
+  <pre id="prompt">Baue ein Entscheidungsspiel auf Englisch für den Englischunterricht zum Thema „World of Work“, Jahrgangsstufe 12. Gruppen lesen, diskutieren, entscheiden und schreiben danach darüber.
+
+TECHNIK
+Eine einzige HTML-Datei, die offline läuft. Lade nichts aus dem Internet nach. Speichere den Spielstand im Browser.
+
+IDEE
+Die Gruppe ist der Vorstand einer erfundenen Fahrradfirma mit Standorten in New York, London und Los Angeles. Sie führt die Firma durch das Zeitalter von Robotern und KI und hält drei Dinge im Gleichgewicht: Gewinn, Menschen und Stadt.
+
+STÄDTE
+Zeige die drei Städte als isometrische 3D-Stadtviertel mit bekannten Wahrzeichen. Die Gruppe baut dort zum Beispiel Werkstatt, Schule, Klinik, Wohnungen oder ein Rechenzentrum. Folgen der Entscheidungen sind in der Stadt sichtbar.
+
+VORSTANDSSITZUNGEN
+Es gibt eine kurze Fassung mit fünf und eine lange mit acht Sitzungen. Jede beginnt mit einem kurzen Artikel, zum Beispiel zu Lagerrobotern, Kurierfahrern, KI im Kundendienst oder der Vier-Tage-Woche. Vier Rollen vertreten verschiedene Standpunkte: Finanzen, Personal, Gewerkschaft, Stadtrat. Danach folgen eine Leitfrage, drei Minuten Diskussion mit Uhr und eine Abstimmung. Keine Option ist klar die beste. Manche Folgen kommen erst später.
+
+LIVE ODER IN RUNDEN
+Im Live-Modus läuft die Zeit. Kurze Nachrichten mit Frist treffen ein, und drei erfundene Konkurrenten bauen, werben Leute ab und reagieren auf Entscheidungen. Beim Lesen und in Sitzungen steht die Zeit still. Der Rundenmodus ist ruhiger und eignet sich für den Beamer.
+
+SPRACHE
+Alle Spieltexte auf Englisch, etwa Niveau B2. Schlüsselwörter haben eine englische Erklärung und eine deutsche Übersetzung. Ergänze Redemittel für die Diskussion.
+
+AUSWERTUNG UND SCHREIBEN
+Zeige am Ende alle Entscheidungen mit Gründen und Folgen sowie ein Diagramm zum Spielverlauf. Biete danach Schreibaufträge an: Essay, Kommentar, formeller Brief, Analyse des eigenen Diagramms und eine Zusammenfassung für deutsche Leser.
+
+FAKTEN UND LEHRERTEIL
+Ergänze kurze Kästen mit echten Beispielen. Recherchiere sie, gib die Quellen an und erfinde keine Zahlen. Baue einen deutschen Bereich für Lehrkräfte ein, mit Lehrplanbezug, Stundenverlauf und Hinweisen.
+
+Teste am Ende mehrere Partien mit verschiedenen Strategien. Keine Strategie darf immer gewinnen. Nenne mir die Ergebnisse, auch die Schwächen.</pre>
+</main>
+<footer><a href="https://mein.online-impressum.de/pixelkreide" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></footer>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const t = document.getElementById('prompt').innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); }
+  e.target.textContent = 'Kopiert ✓';
+  setTimeout(() => e.target.textContent = 'Prompt kopieren', 2000);
+};
+</script>
+</body>
+</html>
