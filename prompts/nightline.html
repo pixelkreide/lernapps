@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt: Nightline, ein Cyberpunk-Rennspiel · Pixelkreide</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/pixelkreide.css">
+</head>
+<body class="sub">
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt=""> <span>Pixelkreide</span></a>
+  <a class="back" href="../">◂ Alle Apps</a>
+</header>
+<main class="prompt-page">
+  <span class="chip">PROMPT</span>
+  <h1>Nightline, ein Cyberpunk-Rennspiel</h1>
+  <p class="lead">Ein 3D-Rennspiel im Browser. Sechs Fachbegriffe aus der Computergrafik sorgen für den realistischen Look, und jede Technik lässt sich im Spiel einzeln abschalten.</p>
+  <div class="actions">
+    <a class="btn primary" href="../apps/nightline.html">App starten ▸</a>
+    <button class="btn" id="copy">Prompt kopieren</button>
+  </div>
+  <p class="hand">So nutzt du ihn: Öffne einen neuen Chat in einer leistungsfähigen KI und füge den Prompt ein. Nimm das stärkste Modell, das du hast. Dein Ergebnis kann von der App hier abweichen.</p>
+  <p class="tip"><strong>Tipp:</strong> Hat deine KI einen Code- oder Agentenmodus, nutze ihn. Dann testet sie die App selbst und sie läuft auch offline.</p>
+  <pre id="prompt">Baue ein Cyberpunk-Rennspiel in 3D, das im Browser läuft und so realistisch wie möglich aussieht.
+
+TECHNIK
+Eine einzige HTML-Datei, die offline läuft. Nutze three.js und bette alles direkt ein. Lade nichts aus dem Internet nach. Erzeuge Texturen, Schilder und Gebäude im Code.
+
+SPIEL
+Ich fahre nachts durch eine regennasse Neonstadt, meist geradeaus, mit ein paar Kurven. Ich weiche Verkehr und Absperrungen aus. Es gibt Nitro, einen Schild, Punkte und Polizeiautos mit Blaulicht. Pfeile am Straßenrand zeigen in die Richtung der Kurve.
+
+GRAFIK
+Setze diese sechs Techniken um:
+1. Procedural Instancing: Baue die Straßenzüge aus tausenden Kopien weniger Grundformen.
+2. PBR Textures: Gib Asphalt, Beton, Metall und Lack eigene Werte für Farbe, Rauheit und Relief.
+3. Planar Reflections: Die nasse Straße spiegelt die Stadt. Pfützen spiegeln klarer als rauer Asphalt.
+4. Emissive Bloom: Neon, Rücklichter und Fenster leuchten über ihren Rand hinaus.
+5. Volumetric Light: Lichtkegel von Laternen und Scheinwerfern sind im Dunst sichtbar.
+6. Color Grading: Kühle Schatten, warme Lichter, filmischer Kontrast.
+
+FEINSCHLIFF
+Ergänze Ambient Occlusion, weiche Schatten, Bewegungsunschärfe, Tiefenschärfe und Kantenglättung. Der Nebel bleibt dezent, damit die Stadt scharf wirkt.
+
+KAMERA
+Eine Verfolgerkamera und eine Cockpitansicht mit Lenkrad, digitalem Tacho und Navi.
+
+BEDIENUNG
+Pfeiltasten oder WASD, dazu Touch-Steuerung. Lege ein Menü an, in dem sich jede Grafiktechnik einzeln an- und abschalten lässt, damit man ihre Wirkung sieht. Biete mehrere Qualitätsstufen für schwächere Geräte an.
+
+Starte das Spiel am Ende selbst, sieh dir Bilder davon an, miss die Bildrate und verbessere, was unscharf, leer oder unruhig wirkt.</pre>
+</main>
+<footer><a href="https://mein.online-impressum.de/pixelkreide" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></footer>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const t = document.getElementById('prompt').innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); }
+  e.target.textContent = 'Kopiert ✓';
+  setTimeout(() => e.target.textContent = 'Prompt kopieren', 2000);
+};
+</script>
+</body>
+</html>
