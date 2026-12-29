@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt: Der gestohlene Morgen, ein Krimi zu Aktiv und Passiv · Pixelkreide</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/pixelkreide.css">
+</head>
+<body class="sub">
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt=""> <span>Pixelkreide</span></a>
+  <a class="back" href="../">◂ Alle Apps</a>
+</header>
+<main class="prompt-page">
+  <span class="chip">PROMPT</span>
+  <h1>Der gestohlene Morgen, ein Krimi zu Aktiv und Passiv</h1>
+  <p class="lead">Eine Stadt steht still, und im Passiv versteckt sich der Täter. Sechs Orte, sechs Spuren, dazu freies Üben, Regelheft und Probe-Stegreifaufgabe.</p>
+  <div class="actions">
+    <a class="btn primary" href="../apps/der-gestohlene-morgen.html">App starten ▸</a>
+    <button class="btn" id="copy">Prompt kopieren</button>
+  </div>
+  <p class="hand">So nutzt du ihn: Öffne einen neuen Chat in einer leistungsfähigen KI und füge den Prompt ein. Nimm das stärkste Modell, das du hast. Dein Ergebnis kann von der App hier abweichen.</p>
+  <p class="tip"><strong>Tipp:</strong> Hat deine KI einen Code- oder Agentenmodus, nutze ihn. Dann testet sie die App selbst und sie läuft auch offline.</p>
+  <pre id="prompt">Baue ein Lernspiel zum Thema Aktiv und Passiv für den Deutschunterricht, 6. Klasse Gymnasium in Bayern. Es soll motivieren, eine spannende Geschichte erzählen und auf eine Stegreifaufgabe vorbereiten.
+
+TECHNIK
+Eine einzige HTML-Datei, die offline im Browser läuft, auch auf dem Handy. Nutze Three.js für die 3D-Welt und bette alles in die Datei ein. Speichere den Spielstand im Browser. Das Spiel soll auch auf einfachen Schulrechnern flüssig laufen.
+
+GESCHICHTE
+Eine Stadt steht still: Jemand hat den Morgen gestohlen, und alle Uhren stehen auf fünf vor sechs. Der Spieler ermittelt als Detektiv. Die Leitidee: Im Passiv verstecken sich Täter. „Das Rad wurde gestohlen“ verrät nicht, von wem. Wer aus dem Passiv ein Aktiv macht, muss den Täter nennen.
+Es gibt sechs Orte und mehrere Verdächtige mit eigenem Charakter. Jeder gelöste Ort erwacht wieder zum Leben und liefert eine Spur, die genau eine Person ausschließt. Am Ende überführt der Spieler den Täter, indem er dessen Ausreden im Passiv ins Aktiv umformt. Der Täter soll logisch aus den Spuren folgen.
+
+GRAFIK
+Eine kleine 3D-Stadt in warmer Abendrot-Stimmung mit Marktplatz, Turm und beleuchteten Fenstern. Die Kamera fliegt zu den Orten. Figuren sprechen in Dialogen mit Porträt. Aufgaben und Schrift müssen immer gut lesbar sein.
+
+INHALTE
+Baue die sechs Kapitel aufeinander auf:
+1. Aktiv und Passiv unterscheiden, Dativ- und Akkusativobjekt mit der Frageprobe bestimmen
+2. Vom Aktiv ins Passiv: Präsens und Präteritum
+3. Passiv in allen Zeiten
+4. Vorgangspassiv und Zustandspassiv unterscheiden
+5. Knifflige Fälle: Der Dativ bleibt Dativ („Dem Kind wird geholfen“), Sätze mit „man“, Verben ohne Passiv
+6. Das Verhör: vom Passiv ins Aktiv, der Täter wird genannt
+Prüfe vorher den aktuellen LehrplanPLUS. Was dort nicht ausdrücklich steht, soll man ein- und ausschalten können, zum Beispiel Futur II, Zustandspassiv, Passiv mit Dativ und Passiv mit Modalverb.
+
+AUFGABEN
+Wechsle die Formen ab: Satzglieder markieren, Satzteile ordnen, Lücken füllen, Zeit an einer Uhr einstellen, ganze Sätze umformen. Erzeuge die Sätze aus geprüften Bausteinen, damit immer neue Aufgaben entstehen. Akzeptiere jede richtige Lösung, auch bei anderer Satzstellung. Erkläre bei Fehlern genau, was falsch ist: Zeit, Hilfsverb, Partizip, Fall oder Täterangabe. Gib danach einen zweiten Versuch.
+
+WEITERE BEREICHE
+- Frei üben: einzelne Themen gezielt trainieren
+- Probe-Ex: 20 Minuten, keine Hilfe während der Arbeit, am Ende Punkte, eine ungefähre Note und Links zu den Themen, die noch wackeln
+- Regelheft: kurze Merkkästen mit Beispielen und einer Tabelle aller Zeiten
+
+TESTEN
+Schreibe ein Prüfprogramm, das Tausende Aufgaben erzeugt und kontrolliert. Lies zusätzlich eine Liste der Beispielsätze selbst Korrektur, denn die Grammatik muss stimmen. Spiele alle Kapitel und die Probe-Ex im Browser durch, auch mit absichtlichen Fehlern und auf Handygröße. Nenne mir am Ende, was du getestet hast und was nicht.</pre>
+</main>
+<footer><a href="https://mein.online-impressum.de/pixelkreide" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></footer>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const t = document.getElementById('prompt').innerText;
+  try { await navigator.clipboard.writeText(t); }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); }
+  e.target.textContent = 'Kopiert ✓';
+  setTimeout(() => e.target.textContent = 'Prompt kopieren', 2000);
+};
+</script>
+</body>
+</html>
