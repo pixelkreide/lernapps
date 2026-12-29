@@ -91,6 +91,7 @@ input[type=text]::placeholder{color:#8a6d86;font-weight:500}
 .leute button{display:grid;grid-template-columns:74px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;padding:8px 10px 8px 8px;border-radius:12px;background:var(--feld);border:2px solid var(--rand);font-size:16px;line-height:1.3}
 .leute button:hover:enabled{border-color:var(--hell)}.leute button:disabled{cursor:default}.leute img{width:74px;height:84px;object-fit:cover;border-radius:8px;background:#e58a7a;grid-row:span 2}
 .leute b{font:700 21px/1.05 "Grenze Gotisch",Georgia,serif;display:block}.leute .raus img{filter:grayscale(1) brightness(.55)}.leute .raus{color:var(--matt)}.leute .raus b{text-decoration:line-through;text-decoration-thickness:2px}
+.code{letter-spacing:.08em;color:var(--sub);font-size:1.25em}
 .spur{font-size:23px;line-height:1.35;font-weight:700;background:var(--hell);color:var(--tief);padding:14px 18px;border-radius:8px;rotate:-.6deg}
 .sterne{display:flex;gap:10px;margin:8px 0 14px}.sterne svg{width:58px;height:58px}
 
@@ -826,11 +827,19 @@ function Welt(canvas) {
 // Oberfläche und Ablauf
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const B = $('#buehne'), KEY = 'gestohlener-morgen';
-const ST = { name: '', punkte: 0, kap: 0, sterne: [], ton: true, stat: {}, opt: {}, probe: 0 };
+const ST = { name: '', punkte: 0, kap: 0, sterne: [], ton: true, stat: {}, opt: {}, probe: 0, laeufe: {} };
 try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
 if (!ST.kl6) { ST.kl6 = true; delete ST.opt.modal; } // ältere Spielstände auf die Voreinstellung für Klasse 6 bringen
 Object.assign(OPT, ST.opt);
-const sichern = () => { ST.opt = { ...OPT }; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch { } };
+const sichern = () => { ST.opt = { ...OPT }; try { localStorage.setItem(KEY, JSON.stringify(ST)); return true; } catch { return false; } };
+// Codes schalten Stationen frei, auch auf einem anderen Gerät. Als Link: …html#BREZEL
+const CODES = ['ZAHNRAD', 'BREZEL', 'LEUCHTTURM', 'VORHANG', 'BRIEFTAUBE', 'MORGENROT'];
+function einloesen(text) {
+  const n = CODES.indexOf(String(text).toUpperCase().replace(/[^A-Z]/g, '')) + 1; if (!n) return 0;
+  if (n > ST.kap) { for (let i = 0; i < n; i++) { ST.sterne[i] ||= 1; delete ST.laeufe[i]; } ST.kap = n; ST.punkte = Math.max(ST.punkte, n * 100); sichern(); }
+  return n;
+}
+if (einloesen(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch { }
 let schwung = 0, ansicht = 'titel';
 const leer = () => { }, LW = { gehe: leer, sprich: leer, versatz: leer, regen: leer, setNah: leer, taue: leer, tag: leer, herz: leer, jubel: leer, punkt: () => null, portraits: () => ({}) };
 let W; try { W = Welt($('#welt')); } catch (e) { console.warn('3D nicht verfügbar:', e); W = LW; }
@@ -860,11 +869,11 @@ function titel() {
   weltstand(true); W.gehe(null); lage('titel');
   B.innerHTML = `<section class="titel"><h1>Der gestohlene Morgen</h1><p>In Morgenau ist es seit drei Tagen fünf vor sechs. Die Sonne geht nicht unter, denn jemand hat das Morgenrad aus dem Uhrturm gestohlen. Finde heraus, wer sich hinter dem Passiv versteckt.</p>
   <label for="name">Dein Name <input type="text" id="name" maxlength="18" autocomplete="off" placeholder="Wie heißt du?" value="${esc(ST.name)}"></label>
-  <div class="reihe"><button class="k" id="los">${ST.kap ? 'Weiter ermitteln' : 'Fall übernehmen'}</button><button class="k z" id="ueb">Frei üben</button><button class="k z" id="pro">Probe-Ex</button></div></section>`;
+  <div class="reihe"><button class="k" id="los">${ST.kap || ST.laeufe[0] ? 'Weiter ermitteln' : 'Fall übernehmen'}</button><button class="k z" id="ueb">Frei üben</button><button class="k z" id="pro">Probe-Ex</button><button class="k z" id="code">Code eingeben</button></div>${sichern() ? '' : '<p style="margin:14px 0 0">Dieser Browser kann deinen Stand nicht speichern. Notiere dir nach jeder Station den Code.</p>'}</section>`;
   const nimm = () => { ST.name = $('#name').value.trim(); sichern(); Ton.start(); };
-  $('#los').onclick = () => { nimm(); if (ST.kap) return karte(); W.gehe('turm'); dialog(PROLOG, verdacht0); };
+  $('#los').onclick = () => { nimm(); if (ST.laeufe[ST.kap]) return kapitel(ST.kap); if (ST.kap) return karte(); W.gehe('turm'); dialog(PROLOG, verdacht0); };
   $('#name').onkeydown = e => { if (e.key === 'Enter') $('#los').click(); };
-  $('#ueb').onclick = () => { nimm(); karte(); ueben(); }; $('#pro').onclick = () => { nimm(); karte(); probeStart(); };
+  $('#ueb').onclick = () => { nimm(); karte(); ueben(); }; $('#pro').onclick = () => { nimm(); karte(); probeStart(); }; $('#code').onclick = () => { nimm(); codeFenster(); };
 }
 function verdacht0() {
   lage('feld'); B.innerHTML = `<section class="feld"><h2>Sechs Verdächtige</h2><p>Sie alle haben einen Schlüssel zum Uhrturm. Merk dir, was sie auszeichnet: Jede Spur schließt eine Person aus.</p>${leute()}<button class="k" id="w">Zum Tatort</button></section>`;
@@ -872,10 +881,10 @@ function verdacht0() {
 }
 function karte() {
   weltstand(); W.gehe(null); W.sprich(null); lage('karte'); B.innerHTML = '';
-  $('#marken').innerHTML = KAP.map((k, i) => `<button data-i="${i}" class="${i === ST.kap ? 'neu' : i > ST.kap ? 'zu' : ''}" ${i > ST.kap ? 'aria-disabled="true"' : ''}>${k.titel}<small>${i < ST.kap ? '★'.repeat(ST.sterne[i] || 1) : i === ST.kap ? 'Hier geht es weiter' : 'Noch gesperrt'}</small></button>`).join('');
+  $('#marken').innerHTML = KAP.map((k, i) => `<button data-i="${i}" class="${i === ST.kap ? 'neu' : i > ST.kap ? 'zu' : ''}" ${i > ST.kap ? 'aria-disabled="true"' : ''}>${k.titel}<small>${i < ST.kap ? '★'.repeat(ST.sterne[i] || 1) : i === ST.kap ? (ST.laeufe[i] ? `${ST.laeufe[i].fertig} von ${KAPITEL[i].length} geschafft` : 'Hier geht es weiter') : 'Noch gesperrt'}</small></button>`).join('');
   $$('#marken button').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i <= ST.kap) kapitel(i); else { b.classList.remove('ruck'); void b.offsetWidth; b.classList.add('ruck'); Ton.klick(.1, 600); } });
-  B.innerHTML = `<section class="dialog" style="padding-block:14px"><div class="reihe"><div><b>${esc(ST.name || 'Du')}</b>, ${rang()}<br><span style="color:var(--matt)">${ST.kap > 5 ? 'Der Fall ist gelöst. Jeder Ort lässt sich noch einmal spielen.' : `${ST.kap} von 6 Orten laufen wieder`}</span></div><div class="reihe"><button class="k z" id="ueb">Frei üben</button><button class="k z" id="pro">Probe-Ex</button></div></div></section>`;
-  $('#ueb').onclick = ueben; $('#pro').onclick = probeStart;
+  B.innerHTML = `<section class="dialog" style="padding-block:14px"><div class="reihe"><div><b>${esc(ST.name || 'Du')}</b>, ${rang()}<br><span style="color:var(--matt)">${ST.kap > 5 ? 'Der Fall ist gelöst. Jeder Ort lässt sich noch einmal spielen.' : `${ST.kap} von 6 Orten laufen wieder`}</span></div><div class="reihe"><button class="k z" id="ueb">Frei üben</button><button class="k z" id="pro">Probe-Ex</button><button class="k z" id="code">Code</button></div></div></section>`;
+  $('#ueb').onclick = ueben; $('#pro').onclick = probeStart; $('#code').onclick = codeFenster;
 }
 W.nachBild = () => { if (ansicht !== 'karte') return; const u = $('#buehne .dialog'), unten = u ? u.getBoundingClientRect().top : innerHeight, gelegt = []; $$('#marken button').map((b, i) => { const p = W.punkt(ORT[i]); return { b, p, w: b.offsetWidth, h: b.offsetHeight }; }).sort((a, b) => a.p[1] - b.p[1]).forEach(o => { let x = Math.max(6, Math.min(innerWidth - o.w - 6, o.p[0] - o.w / 2)), y = Math.max(62, o.p[1] - o.h - 8); for (const g of gelegt) if (x < g.x + g.w + 6 && x + o.w + 6 > g.x && y < g.y + g.h + 10 && y + o.h + 10 > g.y) y = g.y + g.h + 10; y = Math.min(y, unten - o.h - 10); gelegt.push({ x, y, w: o.w, h: o.h }); o.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }); };
 
@@ -893,24 +902,27 @@ const leute = (aktiv, i = ST.kap) => { const raus = KAP.slice(0, i).map(k => k.r
 
 // ---------- Kapitel ----------
 function kapitel(i) {
-  const k = KAP[i], neu = i === ST.kap; if (neu) W.taue(k.ort, 0); W.gehe(k.ort); schwung = 0;
-  dialog(k.intro, () => {
-    lage('feld'); const m = k.merk; B.innerHTML = `<section class="feld merk"><h2>${m.t}</h2>${typeof m.h === 'function' ? m.h() : m.h}<button class="k" id="w">Los geht’s</button></section>`;
-    $('#w').onclick = () => {
-      const q = KAPITEL[i].map(g => ({ g, neu: true })), n = q.length; let fertig = 0, erst = 0;
-      const weiter = () => {
-        if (!q.length) return kapitelEnde(i, erst / n);
-        const x = q.shift(); lage('feld');
-        aufgabe(x.g(), { anteil: fertig / n, weiter }, (ok, ersteChance) => {
-          if (ok) { fertig++; if (ersteChance && x.neu) erst++; if (neu) W.taue(k.ort, fertig / n * .9); } else q.push({ g: x.g, neu: false });
-          return ok ? '' : 'Eine ähnliche Aufgabe kommt später noch einmal.';
-        });
-      }; weiter();
-    };
-  });
+  const k = KAP[i], neu = i === ST.kap, gen = KAPITEL[i], n = gen.length; let L = ST.laeufe[i];
+  if (L && ![...L.q, ...(L.akt ? [L.akt] : [])].every(x => gen[x.g])) L = null;
+  if (neu) W.taue(k.ort, L ? L.fertig / n * .9 : 0); W.gehe(k.ort); schwung = 0;
+  const weiter = () => {
+    if (!L.akt) { if (!L.q.length) return kapitelEnde(i, L.erst / n); const x = L.q.shift(); L.akt = { ...x, a: gen[x.g]() }; sichern(); }
+    const x = L.akt; lage('feld');
+    aufgabe(x.a, { anteil: L.fertig / n, weiter }, (ok, ersteChance) => {
+      L.akt = null; // aufgabe() sichert direkt danach
+      if (ok) { L.fertig++; if (ersteChance && x.neu) L.erst++; if (neu) W.taue(k.ort, L.fertig / n * .9); } else L.q.push({ g: x.g, neu: false });
+      return ok ? '' : 'Eine ähnliche Aufgabe kommt später noch einmal.';
+    });
+  };
+  const merk = los => { lage('feld'); const m = k.merk; B.innerHTML = `<section class="feld merk"><h2>${m.t}</h2>${typeof m.h === 'function' ? m.h() : m.h}<button class="k" id="w">Los geht’s</button></section>`; $('#w').onclick = los; };
+  const vorn = () => dialog(k.intro, () => merk(() => { L = ST.laeufe[i] = { q: gen.map((_, g) => ({ g, neu: true })), akt: null, fertig: 0, erst: 0 }; weiter(); }));
+  if (!L) return vorn();
+  if (!L.akt && !L.q.length) return weiter();
+  lage('feld'); B.innerHTML = `<section class="feld"><h2>${k.titel}</h2><p>Dein Stand ist gespeichert: ${L.fertig} von ${n} Aufgaben sind geschafft. Du machst genau dort weiter, wo du aufgehört hast.</p><div class="fuss"><button class="k" id="w">Weitermachen</button><button class="k z" id="m">Erst die Regeln</button><button class="link" id="v">Station von vorn</button></div></section>`;
+  $('#w').onclick = weiter; $('#m').onclick = () => merk(weiter); $('#v').onclick = () => { delete ST.laeufe[i]; sichern(); if (neu) W.taue(k.ort, 0); vorn(); };
 }
 function kapitelEnde(i, quote) {
-  const k = KAP[i], s = quote >= .85 ? 3 : quote >= .6 ? 2 : 1, neu = i === ST.kap; ST.sterne[i] = Math.max(s, ST.sterne[i] || 0); sichern(); W.taue(k.ort, 1); W.jubel(60); Ton.fest(); if (neu) Ton.stufe(i + 1);
+  const k = KAP[i], s = quote >= .85 ? 3 : quote >= .6 ? 2 : 1, neu = i === ST.kap; ST.sterne[i] = Math.max(s, ST.sterne[i] || 0); if (!neu) delete ST.laeufe[i]; sichern(); W.taue(k.ort, 1); W.jubel(60); Ton.fest(); if (neu) Ton.stufe(i + 1);
   const bilanz = f => { lage('feld'); B.innerHTML = `<section class="feld"><h2>${k.titel}: geschafft!</h2><div class="sterne" role="img" aria-label="${s} von 3 Zahnrädern">${[1, 2, 3].map(n => rad(n <= s ? '#f5cf6d' : '#5d3560')).join('')}</div><p>${Math.round(quote * 100)} % gleich beim ersten Versuch richtig. ${s === 3 ? 'Das sitzt.' : 'Du kannst den Ort später noch einmal spielen und mehr Zahnräder holen.'}</p><button class="k" id="w">Weiter</button></section>`; $('#w').onclick = f; };
   if (i === 5) return bilanz(() => dialog(FINALE, finale));
   bilanz(() => dialog(k.ende, () => {
@@ -918,13 +930,13 @@ function kapitelEnde(i, quote) {
     B.innerHTML = `<section class="feld"><h2>Eine neue Spur</h2><p class="spur">${k.spur}</p><p>Wer kann es also <b>nicht</b> gewesen sein?</p>${leute(true, i)}<div id="e"></div></section>`;
     $$('.leute button:enabled').forEach(b => b.onclick = () => {
       if (b.dataset.v !== k.raus) { b.classList.add('schlecht'); b.disabled = true; Ton.nein(); $('#e').innerHTML = `<div class="echo n"><p>${LEUTE[b.dataset.v].name} lässt sich mit dieser Spur nicht ausschließen. ${k.tipp}</p></div>`; return; }
-      Ton.ja(4); W.jubel(20); $$('.leute button').forEach(x => x.disabled = true); b.classList.add('raus'); ST.kap = Math.max(ST.kap, i + 1); ST.punkte += 25; sichern(); kopf();
-      $('#e').innerHTML = `<div class="echo j"><b class="kopf">Richtig kombiniert</b><p>${k.weil}</p></div><div class="fuss"><button class="k" id="w">Zur Stadtkarte</button></div>`; $('#w').onclick = karte; $('#w').scrollIntoView({ block: 'nearest' });
+      Ton.ja(4); W.jubel(20); $$('.leute button').forEach(x => x.disabled = true); b.classList.add('raus'); ST.kap = Math.max(ST.kap, i + 1); ST.punkte += 25; delete ST.laeufe[i]; sichern(); kopf();
+      $('#e').innerHTML = `<div class="echo j"><b class="kopf">Richtig kombiniert</b><p>${k.weil}</p></div><p style="margin:16px 0 0">Gespeichert. Dein Code für diesen Stand: <b class="code">${CODES[i]}</b></p><div class="fuss"><button class="k" id="w">Zur Stadtkarte</button></div>`; $('#w').onclick = karte; $('#w').scrollIntoView({ block: 'nearest' });
     });
   }));
 }
 function finale() {
-  const erst = ST.kap < 6; ST.kap = 6; if (erst) ST.punkte += 100; sichern(); W.gehe('turm'); W.herz(true); W.tag(1); Ton.turm(3); Ton.stufe(6); ORT.forEach(o => W.taue(o, 1));
+  const erst = ST.kap < 6; ST.kap = 6; if (erst) ST.punkte += 100; delete ST.laeufe[5]; sichern(); W.gehe('turm'); W.herz(true); W.tag(1); Ton.turm(3); Ton.stufe(6); ORT.forEach(o => W.taue(o, 1));
   dialog(EPILOG, () => {
     W.gehe(null); lage('titel'); $('#kopf').hidden = true; W.tag(2); W.jubel(26); Ton.fest();
     B.innerHTML = `<section class="titel"><h1>Guten Morgen, ${esc(ST.name || 'Morgenau')}!</h1><p>Der Morgen ist zurück. Der Bürgermeister baut jetzt eigenhändig den Brunnen, den er versprochen hat. Man könnte auch sagen: Der Brunnen wird gebaut. Aber du fragst ja sofort, von wem.</p><p><b>${ST.punkte} Punkte, Rang: ${rang()}</b></p><div class="reihe"><button class="k" id="pro">Jetzt die Probe-Ex</button><button class="k z" id="w">Zur Stadtkarte</button></div></section>`;
@@ -1018,6 +1030,16 @@ function heft() {
   <h3>Sonderfälle</h3><p><b>man:</b> fällt weg. <i>Man tanzt. → Es wird getanzt.</i><br><b>Modalverb:</b> <i>Der Brief muss gestempelt werden. Der Brief musste gestempelt werden.</i><br><b>Kein Passiv:</b> haben, besitzen, gehören, kosten, ähneln und Verben wie gehen oder ankommen, die ihr Perfekt mit „sein" bilden und eine eigene Bewegung ausdrücken.</p>
   <h3>Drei Doppelgänger</h3><p><i>Er wird kommen.</i> → Futur I Aktiv (werden + Infinitiv)<br><i>Er wird müde.</i> → Aktiv, „werden" als Vollverb<br><i>Er ist gekommen.</i> → Perfekt Aktiv mit „sein"</p></section>`);
 }
+function codeFenster() {
+  auf(`<section class="blatt" role="dialog" aria-label="Code" style="max-width:620px"><div class="oben"><h2>Code</h2><button class="link zu">Schließen</button></div><p>Das Spiel speichert von selbst, auch mitten in einer Station. Der Code hilft dir, wenn du an einem anderen Gerät oder in einem anderen Browser weiterspielen willst.</p>${ST.kap ? `<p>Dein Code: <b class="code">${CODES[ST.kap - 1]}</b></p>` : '<p>Einen eigenen Code bekommst du nach der ersten Station.</p>'}
+  <label for="c">Code eingeben</label><input type="text" id="c" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="margin:6px 0 14px"><button class="k" id="ok">Freischalten</button><div id="ce" role="status"></div></section>`);
+  const los = () => {
+    if (!$('#c').value.trim()) return; const vorher = ST.kap, n = einloesen($('#c').value);
+    if (!n || n <= vorher) { if (!n) Ton.nein(); $('#ce').innerHTML = `<div class="echo ${n ? '' : 'n'}"><p>${n ? 'So weit bist du schon. Dein Stand bleibt, wie er ist.' : 'Diesen Code kennt Ticker nicht. Prüfe die Schreibweise.'}</p></div>`; return; }
+    zu(); karte(); Ton.fest(); W.jubel(30);
+  };
+  $('#ok').onclick = los; $('#c').onkeydown = e => { if (e.key === 'Enter') los(); }; $('#c').focus({ preventScroll: true });
+}
 const HAKEN = [['zust', 'Zustandspassiv'], ['f2', 'Futur II'], ['modal', 'Passiv mit Modalverb'], ['dat', 'Dativ im Passiv und „man"']];
 const haken = () => `<p style="margin:0;font-weight:700">Was kommt in der Ex dran?</p><div class="haken">${HAKEN.map(([k, t]) => `<label><input type="checkbox" id="o-${k}" ${OPT[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>`;
 const hakenBind = f => HAKEN.forEach(([k]) => $('#o-' + k).onchange = e => { OPT[k] = e.target.checked; sichern(); if (f) f(); });
@@ -1025,7 +1047,7 @@ function ueben() {
   const zeig = () => {
     auf(`<section class="blatt" role="dialog" aria-label="Frei üben"><div class="oben"><h2>Frei üben</h2><button class="link zu">Schließen</button></div>${haken()}<div class="themen"><button data-t="mix">Alles gemischt<br><small>Was noch wackelt, kommt öfter dran</small></button>${Object.keys(THEMEN).filter(themaAn).map(k => { const s = ST.stat[k]; return `<button data-t="${k}">${THEMEN[k][0]}<br><small>${s ? `${s[0]} von ${s[1]} auf Anhieb richtig` : 'Noch nicht geübt'}</small><span><i style="width:${s ? s[0] / s[1] * 100 : 0}%"></i></span></button>`; }).join('')}</div>${ST.punkte ? '<p style="margin:18px 0 0"><button class="link" id="reset">Spielstand löschen</button></p>' : ''}</section>`);
     hakenBind(zeig); $$('.themen button').forEach(b => b.onclick = () => { zu(); training(b.dataset.t); });
-    const r = $('#reset'); if (r) r.onclick = () => { if (!r.dataset.s) { r.dataset.s = 1; r.textContent = 'Wirklich alles löschen? Noch einmal tippen.'; return; } Object.assign(ST, { punkte: 0, kap: 0, sterne: [], stat: {}, probe: 0 }); sichern(); zu(); titel(); };
+    const r = $('#reset'); if (r) r.onclick = () => { if (!r.dataset.s) { r.dataset.s = 1; r.textContent = 'Wirklich alles löschen? Noch einmal tippen.'; return; } Object.assign(ST, { punkte: 0, kap: 0, sterne: [], stat: {}, probe: 0, laeufe: {} }); sichern(); zu(); titel(); };
   }; zeig();
 }
 function training(t) {
